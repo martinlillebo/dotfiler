@@ -102,3 +102,10 @@ fi
 
 # opencode
 export PATH=~/.opencode/bin:$PATH
+
+# bun completions
+[ -s "/home/ml/.bun/_bun" ] && source "/home/ml/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
