@@ -2606,6 +2606,28 @@ Innlimt tekst fra programmer med linjenumre ender i noen tilfeller opp med alle 
           (forward-line 1))))))
 #+end_src
 
+** my/snitt-minutter
+
+Jeg har noen lister med tidspunkter som jeg oppsummerer til timer/minutter gjennomsnitt over uker. Funksjon for å markere hele uka og regne ut snitt automatisk:
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(defun my/snitt-minutter (start end)
+  "Snittverdier av en uke med [Xt, Ym]-verdier"
+  (interactive "r")
+  (let ((sum 0) (n 0))
+    (save-excursion
+      (goto-char start)
+      (while (re-search-forward "\\([0-9]+\\)t[[:space:]]*\\([0-9]+\\)" end t)
+        (setq sum (+ sum (* 60 (string-to-number (match-string 1)))
+                     (string-to-number (match-string 2)))
+              n (1+ n))))
+    (if (zerop n)
+        (user-error "Fant ingen verdier på formen \"1t 22\"")
+      (let* ((snitt (round sum n))
+             (tekst (format "%dt %02d" (/ snitt 60) (% snitt 60))))
+        (kill-new tekst)
+        (message "Snitt: %s (%d min) over %d verdier – kopiert" tekst snitt n)))))
+#+end_src
 
 ** Markdown-lenker -> Org-lenke
 
