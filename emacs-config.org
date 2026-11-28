@@ -453,7 +453,7 @@ Protesilaos' fargerike temaer: https://github.com/protesilaos/ef-themes
 ** Standardtema
 
 #+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
-(setq doom-theme 'ef-bio)
+(setq doom-theme 'ef-duo-dark)
 #+end_src
 
 
