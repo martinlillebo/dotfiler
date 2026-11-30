@@ -1308,11 +1308,30 @@ Org-capture gjør at man kan få skrevet inn smånotater til en fil uten å måt
       (setq lenke (concat "https://" lenke)))
     (concat "* TODO " (org-link-make-string lenke tittel))))
 
+(defun my/gtg-capture-sted ()
+  "Hjelpefunksjon til GtG-logg -> Legger datostempel + ticker til loggfil"
+  (let ((dato (format-time-string "%Y-%m-%d"))
+        (logg (org-find-exact-headline-in-buffer "Logg"))
+        (streker "|"))
+    (unless logg
+      (user-error "Fant ikke overskriften «Logg»"))
+    (goto-char logg)
+    (let ((slutt (save-excursion (org-end-of-subtree t) (point))))
+      (if (re-search-forward
+           (concat "^" (regexp-quote dato) ": *\\(|*\\)[ \t]*$") slutt t)
+          (progn
+            (setq streker (concat (match-string 1) "|"))
+            (delete-region (line-beginning-position) (line-end-position)))
+        (goto-char slutt)
+        (insert "\n")))
+    (org-capture-put :gtg-linje (concat dato ": " streker))))
+
 (after! org
   (let ((hodepine  "~/repos/notater/202205082206 Hodepinelogg.org")
         (familie   "~/repos/notater/org/20250531191654-todo_familie.org")
         (personlig "~/repos/notater/202506120825 Todo.org")
-        (artikler  "~/repos/notater/202108241856 Nettartikler jeg har lest.org"))
+        (artikler  "~/repos/notater/202108241856 Nettartikler jeg har lest.org")
+        (gtg       "~/repos/notater/20261130133255-logg-GtG.org"))
 
     (setq org-capture-templates
           `(
@@ -1343,8 +1362,12 @@ Org-capture gjør at man kan få skrevet inn smånotater til en fil uten å måt
             ("n" "Nettartikkel" entry
              (file+headline ,artikler "Artikler")
              "%(my/artikkel-capture-lenke)" :prepend t :immediate-finish t)
+            ("g" "GtG-logg" plain
+             (file+function ,gtg my/gtg-capture-sted)
+             "%(org-capture-get :gtg-linje)" :immediate-finish t)
             ))))
 #+end_src
+
 
 - ~file+headline~ sier at teksten skal skrives inn i filen som oppgis først, og under headline-en som oppgis etterpå. F.eks. ~Logg~ her
 
