@@ -2856,7 +2856,7 @@ Til slutt hotkeys for hver av de:
 
 
 
-** my/sjekkboks
+** my/sjekkboks (lager ~- [ ]~-bokser)
 
 Legger inn sjekkboks i starten av aktiv linje, eller på hver linje i markert region:
 
@@ -2876,7 +2876,9 @@ Legger inn sjekkboks i starten av aktiv linje, eller på hver linje i markert re
     (goto-char beg)
     (dotimes (i n)
       (beginning-of-line)
-      (insert "- [ ] ")
+      (if (looking-at "- ")
+          (progn (forward-char 2) (insert "[ ] "))
+        (insert "- [ ] "))
       (when (< i (1- n))
         (forward-line 1)))))
 #+end_src
