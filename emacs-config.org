@@ -2094,10 +2094,16 @@ Markup (~**~, ~[]()~ osv.) skjules i normal mode og vises i insert mode.
 
 (add-hook! 'markdown-mode-hook
   (defun my/markdown-markup-etter-evil-state-h ()
-    (markdown-toggle-markup-hiding 1)
-    (add-hook 'evil-insert-state-entry-hook #'my/markdown-vis-markup-h nil t)
-    (add-hook 'evil-insert-state-exit-hook #'my/markdown-skjul-markup-h nil t)))
+    ;; Ikke i skjulte buffere, f.eks. org-src-fontifisering
+    (unless (string-prefix-p " " (buffer-name))
+      (markdown-toggle-markup-hiding 1)
+      (add-hook 'evil-insert-state-entry-hook #'my/markdown-vis-markup-h nil t)
+      (add-hook 'evil-insert-state-exit-hook #'my/markdown-skjul-markup-h nil t))))
 #+end_src
+
+~unless~-linja passer på at vi ikke endrer noe på markdown-renderingen i skjulte buffere, bl.a. de som Org setter opp separat for å finne ut av syntaxfarger, og så drar tekst-property-ene tilbake inn til den ekte bufferen som jeg ser.
+
+
 ** Patch for å forstå legacy syntax for lenker mellom filer
 
 I den forrige editoren min lenket jeg sammen noen tusen Markdown-filer med ~[[YYYYMMDDHHMM]]~-ID-er. For eksempel slik:
