@@ -2607,8 +2607,10 @@ push:
 
 #+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
 (defun my/notatcommit-og-push ()
-  "Stager alt, inkludert nye filer, committer med NN-tidsstempel og pusher."
+  "Lagrer bufferen, stager alt, inkludert nye filer, committer med NN-tidsstempel og pusher."
   (interactive)
+  (when (buffer-file-name)
+    (save-buffer))
   (magit-stage-modified t)
   (when (magit-anything-staged-p)
     (unless (zerop (magit-run-git "commit" "-m"
