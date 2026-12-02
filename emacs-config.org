@@ -684,6 +684,68 @@ Lager i tillegg en versjon som bare kjører "S ~" når jeg har markert tekst, sl
 (map! :leader
       "i c" #'insert-char)
 #+end_src
+*** ~SPC i d~ for å fylle inn datoer
+
+Denne tar et datostempel og blanke linjer i en selection, f.eks. dette:
+
+#+begin_src conf
+2026-12-02
+
+
+
+
+#+end_src
+
+...og returnerer en liste som ser slik ut:
+
+#+begin_src conf
+2026-12-02
+2026-12-03
+2026-12-04
+2026-12-05
+2026-12-06
+#+end_src
+
+Den funker også i oppover-retning, og tar hensyn til ev. punktlisteformat
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(defun my/fyll-datoer (beg end)
+  "Fyll tomme linjer i regionen med datoer regnet ut fra første dato i regionen.
+Datoen kan stå øverst, nederst eller midt i. Tekst foran datoen (f.eks. \"- \") gjentas."
+  (interactive "r")
+  (let* ((rx "^\\(.*?\\)\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)")
+         (første (line-number-at-pos beg))
+         (siste (line-number-at-pos
+                 (if (and (> end beg) (save-excursion (goto-char end) (bolp)))
+                     (1- end)
+                   end)))
+         (gå-til (lambda (l) (goto-char (point-min)) (forward-line (1- l))))
+         anker prefiks år mnd dag)
+    (save-excursion
+      (cl-loop for l from første to siste
+               until anker
+               do (funcall gå-til l)
+                  (when (looking-at rx)
+                    (setq anker l
+                          prefiks (match-string 1)
+                          år (string-to-number (match-string 2))
+                          mnd (string-to-number (match-string 3))
+                          dag (string-to-number (match-string 4)))))
+      (unless anker
+        (user-error "Fant ingen dato (ÅÅÅÅ-MM-DD) i regionen"))
+      (cl-loop for l from første to siste
+               do (funcall gå-til l)
+                  (when (looking-at-p "[ \t]*$")
+                    (delete-region (point) (line-end-position))
+                    (insert prefiks
+                            (format-time-string
+                             "%F" (encode-time
+                                   (list 0 0 12 (+ dag (- l anker)) mnd år nil -1 nil))))))))
+  (deactivate-mark))
+
+(map! :leader :v "i d" #'my/fyll-datoer)
+#+end_src
+
 *** ~SPC 1~ for insert mode i innboks
 
 Brukes mye på mobilen - vil ofte gå til et sentralt innboksnotat, og bare rable ned en setning til senere
