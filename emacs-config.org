@@ -2909,6 +2909,11 @@ Wrapper-ene jeg bruker mest er disse:
   (interactive)
   (my/wrap-med-block "src" "yaml"))
 
+(defun my/wrap-med-src-json ()
+  "Rammer inn region eller paragraf i en #+begin_src json block."
+  (interactive)
+  (my/wrap-med-block "src" "json"))
+
 (defun my/wrap-med-src-markdown ()
   "Rammer inn region eller paragraf i en #+begin_src markdown block."
   (interactive)
@@ -2923,6 +2928,7 @@ Til slutt hotkeys for hver av de:
 (define-key doom-leader-map (kbd "i e") #'my/wrap-med-src-elisp)
 (define-key doom-leader-map (kbd "i s") #'my/wrap-med-src-shell) ;; Denne overskriver 
 (define-key doom-leader-map (kbd "i y") #'my/wrap-med-src-yaml)
+(define-key doom-leader-map (kbd "i j") #'my/wrap-med-src-json)
 (define-key doom-leader-map (kbd "i m") #'my/wrap-med-src-markdown)
 #+end_src
 
