@@ -188,7 +188,7 @@ Dette er hele ~init.el~-fila slik den er originalt etter Doom Emacs-rammeverket.
        ;;(haskell +lsp)    ; a language that's lazier than I am
        ;;hy                ; readability of scheme w/ speed of python
        ;;idris             ; a language you can depend on
-       ;;json              ; At least it ain't XML
+       (json +tree-sitter)              ; At least it ain't XML
        ;;(java +lsp)       ; the poster child for carpal tunnel syndrome
        ;;javascript        ; all(hope(abandon(ye(who(enter(here))))))
        ;;julia             ; a better, faster MATLAB
@@ -1385,14 +1385,16 @@ Org-capture gjør at man kan få skrevet inn smånotater til en fil uten å måt
 
 #+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
 (defun my/artikkel-capture-lenke ()
-  "Spør om lenke og tittel, og returnerer en TODO-overskrift med Org-lenke."
+  "Spør om lenke og tittel, og returnerer en TODO-overskrift med Org-lenke.
+Tom tittel gir bare lenka."
   (let ((lenke (string-trim (read-string "Lenke: ")))
         (tittel (string-trim (read-string "Tittel: "))))
-    (when (or (string-blank-p lenke) (string-blank-p tittel))
-      (user-error "Både lenke og tittel må fylles ut"))
+    (when (string-blank-p lenke)
+      (user-error "Lenke må fylles ut"))
     (unless (string-match-p "\\`[[:alpha:]][[:alnum:]+.-]*://" lenke)
       (setq lenke (concat "https://" lenke)))
-    (concat "* TODO " (org-link-make-string lenke tittel))))
+    (concat "* TODO " (org-link-make-string
+                       lenke (unless (string-blank-p tittel) tittel)))))
 
 (defun my/gtg-capture-sted ()
   "Hjelpefunksjon til GtG-logg -> Legger datostempel + ticker til loggfil"
@@ -2931,6 +2933,11 @@ Wrapper-ene jeg bruker mest er disse:
   (interactive)
   (my/wrap-med-block "src" "yaml"))
 
+(defun my/wrap-med-src-json ()
+  "Rammer inn region eller paragraf i en #+begin_src json block."
+  (interactive)
+  (my/wrap-med-block "src" "json"))
+
 (defun my/wrap-med-src-markdown ()
   "Rammer inn region eller paragraf i en #+begin_src markdown block."
   (interactive)
@@ -2945,6 +2952,7 @@ Til slutt hotkeys for hver av de:
 (define-key doom-leader-map (kbd "i e") #'my/wrap-med-src-elisp)
 (define-key doom-leader-map (kbd "i s") #'my/wrap-med-src-shell) ;; Denne overskriver 
 (define-key doom-leader-map (kbd "i y") #'my/wrap-med-src-yaml)
+(define-key doom-leader-map (kbd "i j") #'my/wrap-med-src-json)
 (define-key doom-leader-map (kbd "i m") #'my/wrap-med-src-markdown)
 #+end_src
 
