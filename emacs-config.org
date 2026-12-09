@@ -618,6 +618,30 @@ Standardinnstillingen til Emacs er at man åpner opp fil-innholdet i en uavhengi
 (auto-save-visited-mode +1)
 #+end_src
 
+** Last inn buffere på nytt når filer endres på disk
+
+Jeg pull-er ofte inn endringer fra et notatrepo, og da blir det krøll om jeg går rett på å endre aktiv buffer som ikke alltid har fått med seg at underliggende fil nå har endra seg.
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(after! autorevert
+  (setq auto-revert-use-notify t))
+(global-auto-revert-mode +1)
+#+end_src
+
+- ~global-auto-revert-mode~ gjør at Emacs sjekker regelmessig om underliggende fil har endra seg, og reverterer buffer til å få med endringene om det skjer. Standard er hvert 5. sekund.
+  - Men den reverterer ikke bufferen automatisk om den har ulagra endringer
+- ~auto-revert-use-notify~ sier at Emacs skal ta i bruk filendringsvarsler fra linuxkjernen (via ~inotify~). Det gjør at den får med seg endringer asap, i stedet for bare hvert 5. sekund
+  - Den må legges etter ~autorevert~, fordi Doom har custom-innstillinger her som vi må override, og da må denne ~setq~-en komme helt til slutt
+
+** Lagre buffere før git-kommandoer
+
+...ting går galt om man pull-er inn nye endringer mens man har ulagra endringer i en buffer. Her er en linje som auto-lagrer alle buffere i forkant:
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(after! magit
+  (setq magit-save-repository-buffers 'dontask))
+#+end_src
+
 ** Hurtigtaster
 *** ~C-s~ for å lagre
 ~SPC b s~ føles unødvendig når man har ~C-s~ i alle andre programmer i hele verden, så jeg legger inn sistnvente som hotkey til å lagre buffer:
