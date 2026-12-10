@@ -2422,8 +2422,12 @@ F.eks. er ~markdownlint-cli2~ installert via ~npm~, og configfilen ligger i ~/do
 
 ** org-lint
 
+Skrur av Flycheck i org-filer. ~M-x org-lint~ virker fortsatt.
 
-
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(after! flycheck
+  (setq flycheck-global-modes '(not org-mode)))
+#+end_src
 
 * Writeroom
 
