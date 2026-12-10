@@ -1038,6 +1038,14 @@ Evils vanlige hopp (~G~, ~/~, ~n~, ~%~, ~gd~ osv.) havner allerede i lista. Her 
   (advice-add 'evil-previous-line :around #'my/hopp-ved-tall-a))
 #+end_src
 
+Beholder hopplista også i filer over 20 000 linjer:
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(after! so-long
+  (setq so-long-minor-modes
+        (remq 'better-jumper-local-mode so-long-minor-modes)))
+#+end_src
+
 ** Hurtigtast - Markere til linjeslutt
 
 Jeg markerer veldig okte til slutten av ei linje uten å ville ta med linjeskift. Lager en hotkey for det:
