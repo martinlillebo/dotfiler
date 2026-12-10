@@ -1027,7 +1027,9 @@ I ~Vim~ så funker ~``~ fint til å hoppe mellom ~evil-next-line~/~evil-previous
 
 Evils vanlige hopp (~G~, ~/~, ~n~, ~%~, ~gd~ osv.) havner allerede i lista. Her legges bevegelser med ~TALL j~ og ~TALL k~ til i tillegg:
 
-#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+2026-12-10: Erstattet av [[*j/k med tall flytter skjermlinjer][j/k med tall flytter skjermlinjer]], som også setter hoppet. Kan slette denne etterhvert
+
+#+begin_src emacs-lisp :tangle no
 (after! better-jumper
   (defun my/hopp-ved-tall-a (fn &optional count &rest args)
     "Count + j/k is a jump, e.g. 5j."
@@ -1044,6 +1046,37 @@ Beholder hopplista også i filer over 20 000 linjer:
 (after! so-long
   (setq so-long-minor-modes
         (remq 'better-jumper-local-mode so-long-minor-modes)))
+#+end_src
+
+** j/k med tall flytter skjermlinjer
+
+Linjenumrene teller skjermlinjer (~'visual~), mens ~j~/~k~ flytter bufferlinjer. Med tall foran, f.eks. ~15k~, flyttes det nå skjermlinjer, så man lander på tallet i margen. Uten tall, og etter operatorer som ~d5j~, er alt som før.
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(defun my/linje-flytt (count retning)
+  "Flytt COUNT linjer i RETNING (1 eller -1).
+Med tall, utenom operatorer: skjermlinjer, og et hopp i hopplista.
+Ellers bufferlinjer, som `evil-next-line'."
+  (let ((n (* retning (or count 1))))
+    (if (and count (not (evil-operator-state-p)))
+        (let ((line-move-visual t))
+          (when (> count 1) (evil-set-jump))
+          (evil-line-move n))
+      (let (line-move-visual)
+        (evil-line-move n)))))
+
+(evil-define-motion my/linje-ned (count)
+  "Som `evil-next-line', men COUNT teller skjermlinjer."
+  :type line
+  (my/linje-flytt count 1))
+
+(evil-define-motion my/linje-opp (count)
+  "Som `evil-previous-line', men COUNT teller skjermlinjer."
+  :type line
+  (my/linje-flytt count -1))
+
+(map! :m "j" #'my/linje-ned
+      :m "k" #'my/linje-opp)
 #+end_src
 
 ** Hurtigtast - Markere til linjeslutt
