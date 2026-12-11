@@ -86,7 +86,6 @@ else # Linux
 	source "$HOME"/repos/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
 
-
 export PYTHONPATH="${PYTHONPATH}:/home/ml/repos/EcoPlatform"
 export PYTHONPATH="${PYTHONPATH}:/home/ml/repos/tiny"
 
@@ -97,9 +96,8 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # Legge inn lokale endringer som ikke skal på nett:
 if [[ -f "$HOME/.zsh_secrets.zsh" ]]; then
-  source "$HOME/.zsh_secrets.zsh"
+	source "$HOME/.zsh_secrets.zsh"
 fi
-
 
 # opencode
 export PATH=~/.opencode/bin:$PATH
