@@ -16,10 +16,11 @@ ZSH_THEME="robbyrussell" # set by `omz`
 
 # Aliaser, skrevet selv
 alias emacs-config="vim .config/doom/config.el"
-alias e="clear && emacs &"
+alias e="clear && emacsclient -c &"
+# alias e="clear && emacs &"
 alias tf="terraform"
 alias ggg="git pull origin master"
-alias lagre="zsh lagre.zsh"                # ZK-autocommit/push
+alias lagre="zsh lagre.zsh"   # ZK-autocommit/push
 alias dec-hex='printf "%x\n"' # %x sier "omgjør til hex", \n legger til newline
 alias hex-dec='printf "%d\n"'
 alias dict='dict.cc.py'
