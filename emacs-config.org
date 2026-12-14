@@ -1265,10 +1265,12 @@ Også setter jeg ting som tittel, dato, TOC og lignende som ~#+OPTIONS~-verdier 
 (setq org-export-with-title nil)
 (setq org-export-with-toc nil)
 (setq org-export-with-section-numbers nil)
+(setq org-export-with-smart-quotes nil)
 (setq org-html-postamble nil) 
 #+end_src
 
 - ~org-html-postamble~ setter en blokk nederst i eksporten, med litt ulik info. Standarden er "author:/created:/validation:", basert på hva som fins av info. Fjerner hele greia med å sette den til ~nil~.
+- ~org-export-with-smart-quotes nil~ avskaffer at bl.a. ordet ~it's~ blir endret til ~it&lquos~ i eksport, som er ekstra godt egnet når markdown bare er mellomledd mellom andre input/output-formater, men det gjør selve Markdown-en mye mindre lesbar
 
 *** CSS til HTML-eksport
 
