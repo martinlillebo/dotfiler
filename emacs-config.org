@@ -1226,6 +1226,21 @@ Setter den til ~C-v~ i stedet for:
       "C-v" #'yank)
 #+end_src
 
+** ~SPC o x~: Åpne ~~/repos~ i Windows Explorer
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(defun my/explorer-repos ()
+  "Åpne ~/repos i Windows Explorer."
+  (interactive)
+  (let ((sti (string-trim
+              (shell-command-to-string
+               (concat "wslpath -w " (shell-quote-argument (expand-file-name "~/repos")))))))
+    (call-process "explorer.exe" nil 0 nil sti)))
+
+(when (featurep :system 'wsl)
+  (map! :leader
+        :desc "Repos i Windows Explorer" "o x" #'my/explorer-repos))
+#+end_src
 
 * Projectile
 
