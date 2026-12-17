@@ -1717,18 +1717,29 @@ Default er at en DEADLINE dukker opp i dagens agenda 14 dager før fristen. Sett
   (setq org-deadline-warning-days 21))
 #+end_src
 
+** Unngå duplikater og ferdige oppgaver i agendaen
+
+#+begin_src emacs-lisp :tangle ~/repos/dotfiler/doom/config.el
+(after! org-agenda
+  (setq org-agenda-skip-scheduled-if-deadline-is-shown 'not-today
+        org-agenda-skip-deadline-prewarning-if-scheduled t
+        org-agenda-skip-scheduled-if-done t
+        org-agenda-skip-deadline-if-done t))
+#+end_src
+
 ** Kø i agendaen
 
 
 Agendaen alene lar meg ikke bestemme rekkefølgen på det jeg skal gjøre. Derfor har jobbfila en ~* Kø~-overskrift med en nummerert liste av ~[[id:..]]~-lenker til TODO-er, og den lista er fasit for rekkefølgen. Jeg sorterer om med ~M-<up>~ / ~M-<down>~ i lista.
 
-Jobbagendaen (~SPC A j~) har fem blokker:
+Jobbagendaen (~SPC A j~) har seks blokker:
 
 1. Møtenotater (~[ ]~) som skal gås gjennom og ryddes i
 2. *Kø*: TODO-ene som er lenket fra ~* Kø~, i samme rekkefølge som lista. DONE forsvinner av seg selv, men lenka i lista må jeg slette selv
 3. *Følg opp*: WAIT-er. SCHEDULED på en WAIT betyr "neste gang jeg skal mase/sjekke status"
-4. *Påminnelser*: Resten av SCHEDULED og DEADLINE. Viser ~Sched. 5x:~ / ~In 18 d.:~ foran, så jeg ser hva som har blitt liggende
-5. *Daglig*: Repeterende oppgaver
+4. *Påminnelser*: Resten av SCHEDULED og tidsstempler. Viser ~Sched. 5x:~ foran, så jeg ser hva som har blitt liggende
+5. *Frister*: Resten av DEADLINE, med ~In 18 d.:~ foran
+6. *Daglig*: Repeterende oppgaver
 
 En oppgave som ligger i køen vises bare i Kø-blokka, selv om den også er schedulert eller WAIT.
 
@@ -1960,7 +1971,14 @@ Fritidsagendaen (~f~) bruker fortsatt bare disse to. Jobbagendaen (~j~) bruker b
                       (org-agenda-format-date "")
                       (org-agenda-prefix-format '((agenda . "%-12s")))
                       (org-agenda-scheduled-leaders '("" "Sched.%2dx: "))
+                      (org-agenda-entry-types '(:scheduled :timestamp :sexp))
                       (org-agenda-overriding-header (my/kø--overskrift "Påminnelser"))))
+          (agenda "" ((org-agenda-span 'day)
+                      (org-agenda-skip-function '(my/skip-påminnelser))
+                      (org-agenda-format-date "")
+                      (org-agenda-prefix-format '((agenda . "%-12s")))
+                      (org-agenda-entry-types '(:deadline))
+                      (org-agenda-overriding-header (my/kø--overskrift "Frister"))))
           (agenda "" ((org-agenda-span 'day)
                       (org-agenda-skip-function '(my/skip-daglig))
                       (org-agenda-format-date "")
